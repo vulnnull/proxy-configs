@@ -36,15 +36,3 @@ https://raw.githubusercontent.com/vulnnull/proxy-configs/main/egern/egern.yaml
 | 常用小组件 | 桌面 Widget 合集 |
 | Sub-Store | 订阅管理面板（自动启用） |
 | WeatherKit | 天气增强模块 |
-
-## UU远程 权益全开
-
-主配置顶部内置 `body_rewrites` / `header_rewrites` 两条规则，无需额外模块：
-
-- `response_jq` 改 `/api/v1/user/info` 为 SVIP
-- `response_jq` 改 `/api/v1/member/entitlements` 为全开 feature 快照
-  （`quality` 全档、`fps` 到 144、`grant_type` 全 2，`expired_at = now+86400` 动态续期）
-- `header_rewrites` 的 `delete` 去掉两个接口的 `x-param-sign` 响应头
-
-`mitm.hostnames` 只有 excludes、无 includes → 默认解密所有 HTTPS，UU 的
-`api*.nrd.nie.163.com` 天然在解密范围内，无需 `%APPEND%`。
