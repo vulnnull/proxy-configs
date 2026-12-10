@@ -19,7 +19,7 @@ body_rewrites:
   - response_jq:
       match: "^https://api[.-][a-z0-9-]*\\.?nrd\\.nie\\.163\\.com/api/v1/member/entitlements"
       filter: >-
-        .data.version = 2
+        .data.version = (now | floor)
         | .data.expired_at = (now + 86400 | floor)
         | .data.checkpoint_at = (now - 3600 | floor)
         | .data.features.screen_quality.periods = [{"start_time":null,"end_time":null,"grant_type":2,"limit":{"quality":["fast","general","hd","bluray","auto","custom"]}}]
