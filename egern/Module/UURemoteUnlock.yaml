@@ -1,5 +1,5 @@
 name: "UU远程 权益全开"
-description: "改写 user/info 与 member/entitlements，解除画质/帧率/VIP 限制；删除响应签名头"
+description: "改写 user/info 与 member/entitlements，解除画质/帧率/VIP 限制"
 author: local
 homepage: https://github.com/vulnnull/proxy-configs
 
@@ -15,7 +15,7 @@ body_rewrites:
         | .data.member_additional_desc = "SVIP"
         | .data.coin_balance = 999999
 
-  # 权益快照全开（now 动态续期，避免固定 expired_at 过期）
+  # 权益快照全开（expired_at 固定 2033 年，无需续期）
   - response_jq:
       match: "^https?://.*nrd\\.nie\\.163\\.com/.*api/v1/member/entitlements.*"
       filter: >-
@@ -42,7 +42,6 @@ body_rewrites:
         | .data.features.clipboard_file_transport.periods = [{"start_time":null,"end_time":null,"grant_type":2,"limit":{"max_total_speed":1000000000}}]
         | (.data.features[] | .periods[] | select(.grant_type == 0) | .grant_type) = 2
 
-# 删除响应签名头：改写 body 后 x-param-sign 失配会导致 signature_invalid
 mitm:
   hostnames:
     includes:
