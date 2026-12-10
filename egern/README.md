@@ -36,3 +36,8 @@ https://raw.githubusercontent.com/vulnnull/proxy-configs/main/egern/egern.yaml
 | 常用小组件 | 桌面 Widget 合集 |
 | Sub-Store | 订阅管理面板（自动启用） |
 | WeatherKit | 天气增强模块 |
+| UURemoteUnlock | UU 远程权益全开（`[Body Rewrite]` 改 `user/info` 与 `member/entitlements`，`[MITM]` 用 `%APPEND%` 追加解密域名） |
+
+> 模块采用 Surge/Shadowrocket 风格 `.sgmodule` 语法放在 `egern/Module/` 下，
+> 由 `egern/egern.yaml` 的 `modules` 段用 GitHub raw URL 引用，推送后
+> 在 Egern 里重新加载配置即生效。
