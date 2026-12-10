@@ -271,9 +271,50 @@ mitm:
       - "*.live.com"
       - "*.office.com"
 
+# HTTP 消息体重写 —— UU远程 权益全开
+# user/info -> SVIP；member/entitlements -> 全开 feature 快照（now 动态续期）
+body_rewrites:
+  - response_jq:
+      match: "^https://api[.-][a-z0-9-]*\\.?nrd\\.nie\\.163\\.com/api/v1/user/info"
+      filter: '.data.member_type = 2 | .data.member_display_status = 2 | .data.member_expired_at = 1999999999 | .data.member_trial_status = 2 | .data.member_additional_desc = "SVIP" | .data.coin_balance = 999999'
+  - response_jq:
+      match: "^https://api[.-][a-z0-9-]*\\.?nrd\\.nie\\.163\\.com/api/v1/member/entitlements"
+      filter: >-
+        .data.version = 2
+        | .data.expired_at = (now + 86400 | floor)
+        | .data.checkpoint_at = (now - 3600 | floor)
+        | .data.features.screen_quality.periods = [{"start_time":null,"end_time":null,"grant_type":2,"limit":{"quality":["fast","general","hd","bluray","auto","custom"]}}]
+        | .data.features.screen_refresh_rate.periods = [{"start_time":null,"end_time":null,"grant_type":2,"limit":{"fps":[30,60,90,120,144]}}]
+        | .data.features.screen_custom_bitrate.periods = [{"start_time":null,"end_time":null,"grant_type":2,"limit":{"max_bitrate":100000000}}]
+        | .data.features.screen_true_color.periods = [{"start_time":null,"end_time":null,"grant_type":2,"limit":{"enable":true}}]
+        | .data.features.screen_hdr.periods = [{"start_time":null,"end_time":null,"grant_type":2,"limit":{"enable":true}}]
+        | .data.features.screen_super.periods = [{"start_time":null,"end_time":null,"grant_type":2,"limit":{"enable":true}}]
+        | .data.features.relay_connection.periods = [{"start_time":null,"end_time":null,"grant_type":2,"limit":{"enable":true}}]
+        | .data.features.international_connect.periods = [{"start_time":null,"end_time":null,"grant_type":2,"limit":{"enable":true}}]
+        | .data.features.multi_window.periods = [{"start_time":null,"end_time":null,"grant_type":2,"limit":{"enable":true}}]
+        | .data.features.screen_virtual.periods = [{"start_time":null,"end_time":null,"grant_type":2,"limit":{"enable":true}}]
+        | .data.features.multi_channel.periods = [{"start_time":null,"end_time":null,"grant_type":2,"limit":{"enable":true}}]
+        | .data.features.privacy_enhanced.periods = [{"start_time":null,"end_time":null,"grant_type":2,"limit":{"enable":true}}]
+        | .data.features.second_screen.periods = [{"start_time":null,"end_time":null,"grant_type":2,"limit":{"enable":true}}]
+        | .data.features.keymapping.periods = [{"start_time":null,"end_time":null,"grant_type":2,"limit":{"enable":true}}]
+        | .data.features.screensaver.periods = [{"start_time":null,"end_time":null,"grant_type":2,"limit":{"allow_custom":true,"preset_ids":["0","1","2","3"]}}]
+        | .data.features.file_transport.periods = [{"start_time":null,"end_time":null,"grant_type":2,"limit":{"max_total_speed":1000000000}}]
+        | .data.features.port_mapping.periods = [{"start_time":null,"end_time":null,"grant_type":2,"limit":{"max_total_speed":1000000000}}]
+        | .data.features.clipboard_file_transport.periods = [{"start_time":null,"end_time":null,"grant_type":2,"limit":{"max_total_speed":1000000000}}]
+        | (.data.features[] | .periods[] | select(.grant_type == 0) | .grant_type) = 2
+
+# HTTP 头部重写 —— 去掉响应签名头（配合客户端验签绕过）
+header_rewrites:
+  - delete:
+      match: "^https://api[.-][a-z0-9-]*\\.?nrd\\.nie\\.163\\.com/api/v1/member/entitlements"
+      name: x-param-sign
+      type: response
+  - delete:
+      match: "^https://api[.-][a-z0-9-]*\\.?nrd\\.nie\\.163\\.com/api/v1/user/info"
+      name: x-param-sign
+      type: response
+
 modules:
-- url: https://raw.githubusercontent.com/vulnnull/proxy-configs/main/egern/Module/UURemoteUnlock.yaml
-  enabled: true
 - url: https://raw.githubusercontent.com/sub-store-org/Sub-Store/master/config/Egern.yaml
   enabled: true
 - url: https://github.com/NSRingo/WeatherKit/releases/latest/download/iRingo.WeatherKit.sgmodule
