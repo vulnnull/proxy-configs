@@ -272,6 +272,8 @@ mitm:
       - "*.office.com"
 
 modules:
+- url: https://raw.githubusercontent.com/vulnnull/proxy-configs/main/egern/Module/UURemoteUnlock.yaml
+  enabled: true
 - url: https://raw.githubusercontent.com/sub-store-org/Sub-Store/master/config/Egern.yaml
   enabled: true
 - url: https://github.com/NSRingo/WeatherKit/releases/latest/download/iRingo.WeatherKit.sgmodule
