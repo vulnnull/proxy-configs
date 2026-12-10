@@ -6,7 +6,7 @@ homepage: https://github.com/vulnnull/proxy-configs
 body_rewrites:
   # 账号会员字段 -> SVIP
   - response_jq:
-      match: "^https://api[.-][a-z0-9-]*\\.?nrd\\.nie\\.163\\.com/api/v1/user/info"
+      match: "^https?://.*nrd\\.nie\\.163\\.com/.*api/v1/user/info.*"
       filter: >-
         .data.member_type = 2
         | .data.member_display_status = 2
@@ -17,11 +17,11 @@ body_rewrites:
 
   # 权益快照全开（now 动态续期，避免固定 expired_at 过期）
   - response_jq:
-      match: "^https://api[.-][a-z0-9-]*\\.?nrd\\.nie\\.163\\.com/api/v1/member/entitlements"
+      match: "^https?://.*nrd\\.nie\\.163\\.com/.*api/v1/member/entitlements.*"
       filter: >-
-        .data.version = (now | floor)
-        | .data.expired_at = (now + 86400 | floor)
-        | .data.checkpoint_at = (now - 3600 | floor)
+        .data.version = 2
+        | .data.expired_at = 1999999999
+        | .data.checkpoint_at = 0
         | .data.features.screen_quality.periods = [{"start_time":null,"end_time":null,"grant_type":2,"limit":{"quality":["fast","general","hd","bluray","auto","custom"]}}]
         | .data.features.screen_refresh_rate.periods = [{"start_time":null,"end_time":null,"grant_type":2,"limit":{"fps":[30,60,90,120,144]}}]
         | .data.features.screen_custom_bitrate.periods = [{"start_time":null,"end_time":null,"grant_type":2,"limit":{"max_bitrate":100000000}}]
@@ -43,16 +43,6 @@ body_rewrites:
         | (.data.features[] | .periods[] | select(.grant_type == 0) | .grant_type) = 2
 
 # 删除响应签名头：改写 body 后 x-param-sign 失配会导致 signature_invalid
-header_rewrites:
-  - delete:
-      match: "^https://api[.-][a-z0-9-]*\\.?nrd\\.nie\\.163\\.com/api/v1/member/entitlements"
-      name: x-param-sign
-      type: response
-  - delete:
-      match: "^https://api[.-][a-z0-9-]*\\.?nrd\\.nie\\.163\\.com/api/v1/user/info"
-      name: x-param-sign
-      type: response
-
 mitm:
   hostnames:
     includes:
